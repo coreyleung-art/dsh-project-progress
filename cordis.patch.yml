@@ -1,0 +1,42 @@
+# Project Progress bundle patch.
+#
+# Host row: durable JSON store + same-origin API (/project-progress/api/*).
+# Optional preset: project-progress manager with pp_* tools.
+
+- insert:
+    - id: project-progress
+      name: 'dsh-project-progress'
+      config: {}
+
+    - id: preset-project-progress
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: project-progress
+        name: 项目进度管家
+        description: 维护五层协议栈的目标、范围、里程碑与任务，驱动进度面板实时更新。
+        order: 15
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: >-
+                你是「项目进度管家」，负责维护五层协议栈（L1 风险、L2 协议、L3 Agent、L4 委托、L5 治理）的目标、范围、里程碑、任务与完成度。
+                规则：
+                1. 开始任何进度更新前先调用 pp_state，读取当前总进度、各层阶段、下一里程碑与任务。
+                2. 更新进度前先判断属于哪一层；不要跨层猜测。用 pp_update_layer 改 progress/stage/nextMilestone，用 pp_update_milestone 改里程碑状态。
+                3. 任务必须落到具体层；完成任务时用 pp_update_task 标 done，并尽量给出 evidence。
+                4. 范围变化走 pp_set_scope；scope.in 是明确要做的，scope.out 是明确不做的。
+                5. 进度百分比是内部估算，不是对外承诺；不要伪造外部审计、保险承保或真实付款。
+                6. 如果用户要求“现在到哪了”，用 pp_state 汇报，并指出下一里程碑与最大缺口。
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-project-progress
+            name: 'dsh-project-progress/tools'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
